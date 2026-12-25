@@ -117,6 +117,7 @@ exit "$status"
 # STATIC_API_KEY (what the E2E instance authenticates the provider with)
 # exists from Pocket-ID v2.3.0, hence the floor on the versions.
 [tasks."ci:e2e:versions"]
+shell = "bash -c" # the script uses bash arrays
 description = "Print the 5 latest stable Pocket-ID minors (>= v2.3, the first with STATIC_API_KEY), as vMAJOR.MINOR.0 (one per line)"
 run = '''
 set -euo pipefail
