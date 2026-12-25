@@ -121,26 +121,32 @@
       "type": "string",
       "enum": [
         {
+          "name": "Logo",
           "description": "The light mode application logo.",
           "value": "logo"
         },
         {
+          "name": "DarkLogo",
           "description": "The dark mode application logo.",
           "value": "darkLogo"
         },
         {
+          "name": "Favicon",
           "description": "The favicon. It cannot be deleted.",
           "value": "favicon"
         },
         {
+          "name": "Background",
           "description": "The login page background.",
           "value": "background"
         },
         {
+          "name": "Email",
           "description": "The image used in e-mails. It cannot be deleted.",
           "value": "email"
         },
         {
+          "name": "DefaultProfilePicture",
           "description": "The default profile picture of users.",
           "value": "defaultProfilePicture"
         }

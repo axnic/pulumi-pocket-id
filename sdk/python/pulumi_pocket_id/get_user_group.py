@@ -115,8 +115,8 @@ def get_user_group(name: Optional[_builtins.str] = None,
         name=pulumi.get(__ret__, 'name'),
         user_group_id=pulumi.get(__ret__, 'user_group_id'),
         user_ids=pulumi.get(__ret__, 'user_ids'))
-def get_user_group_output(name: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
-                          user_group_id: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
+def get_user_group_output(name: pulumi.Input[Optional[_builtins.str]] = None,
+                          user_group_id: pulumi.Input[Optional[_builtins.str]] = None,
                           opts: Optional[Union[pulumi.InvokeOptions, pulumi.InvokeOutputOptions]] = None) -> pulumi.Output[GetUserGroupResult]:
     """
     Looks up a Pocket-ID user group by ID or by exact name.

@@ -141,6 +141,12 @@ class UserGroupCustomClaims(pulumi.CustomResource):
         __props__.__dict__["user_group_id"] = None
         return UserGroupCustomClaims(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        return pulumi.runtime.exists_resource(None, 'pocket-id:index:UserGroupCustomClaims', id, __props__, opts or pulumi.ResourceOptions())
+
     @_builtins.property
     @pulumi.getter
     def claims(self) -> pulumi.Output[Mapping[str, _builtins.str]]:

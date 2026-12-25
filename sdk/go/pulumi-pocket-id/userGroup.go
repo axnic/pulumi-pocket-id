@@ -67,6 +67,12 @@ func (UserGroupState) ElementType() reflect.Type {
 	return reflect.TypeOf((*userGroupState)(nil)).Elem()
 }
 
+// UserGroupExists checks whether an existing UserGroup resource with the given ID exists.
+func UserGroupExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *UserGroupState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("pocket-id:index:UserGroup", id, state, "", opts...)
+}
+
 type userGroupArgs struct {
 	// The human-readable name of the group.
 	FriendlyName string `pulumi:"friendlyName"`

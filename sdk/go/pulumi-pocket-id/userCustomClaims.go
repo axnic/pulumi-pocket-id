@@ -71,6 +71,12 @@ func (UserCustomClaimsState) ElementType() reflect.Type {
 	return reflect.TypeOf((*userCustomClaimsState)(nil)).Elem()
 }
 
+// UserCustomClaimsExists checks whether an existing UserCustomClaims resource with the given ID exists.
+func UserCustomClaimsExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *UserCustomClaimsState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("pocket-id:index:UserCustomClaims", id, state, "", opts...)
+}
+
 type userCustomClaimsArgs struct {
 	// The custom claims of the user, as key/value pairs. The set is authoritative: claims not listed are removed from the user.
 	Claims map[string]string `pulumi:"claims"`

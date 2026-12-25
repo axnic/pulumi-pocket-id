@@ -84,6 +84,12 @@ func (ScimServiceProviderState) ElementType() reflect.Type {
 	return reflect.TypeOf((*scimServiceProviderState)(nil)).Elem()
 }
 
+// ScimServiceProviderExists checks whether an existing ScimServiceProvider resource with the given ID exists.
+func ScimServiceProviderExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *ScimServiceProviderState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("pocket-id:index:ScimServiceProvider", id, state, "", opts...)
+}
+
 type scimServiceProviderArgs struct {
 	// The base URL of the SCIM endpoint.
 	Endpoint string `pulumi:"endpoint"`

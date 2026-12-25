@@ -80,6 +80,12 @@ func (ApiClientGrantState) ElementType() reflect.Type {
 	return reflect.TypeOf((*apiClientGrantState)(nil)).Elem()
 }
 
+// ApiClientGrantExists checks whether an existing ApiClientGrant resource with the given ID exists.
+func ApiClientGrantExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *ApiClientGrantState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("pocket-id:index:ApiClientGrant", id, state, "", opts...)
+}
+
 type apiClientGrantArgs struct {
 	// The ID of the API. Changing it replaces the grant.
 	ApiId string `pulumi:"apiId"`
