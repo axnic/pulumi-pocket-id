@@ -123,10 +123,36 @@ func e2eURN(typ string) resource.URN {
 	return resource.NewURN("stack", "proj", "", tokens.Type("pocket-id:index:"+typ), "e2e")
 }
 
+// allowSignups lets the instance issue signup tokens, which 3.x refuses while signup is disabled.
+func (e *e2eEnv) allowSignups() {
+	e.t.Helper()
+	cfg := e.create("ApplicationConfiguration", e2eProps{"allowUserSignups": property.New("withToken")})
+	e.t.Cleanup(func() { e.update(cfg, e2eProps{"allowUserSignups": property.New("disabled")}) })
+}
+
+// path translates a 2.x route used by the assertions for a 3.x instance.
+func (e *e2eEnv) path(method, p string) string {
+	if e.version == "" || !e.atLeast(3, 0) {
+		return p
+	}
+	if p == "/api/application-configuration/all" {
+		return "/api/admin/application-configuration"
+	}
+	p = strings.Replace(p, "/api/application-images/", "/api/application-assets/", 1)
+	if strings.HasPrefix(p, "/api/version/") || strings.HasPrefix(p, "/api/application-assets/") {
+		return p
+	}
+	p = strings.Replace(p, "/api/oidc/clients", "/api/clients", 1)
+	if method == http.MethodGet && strings.Contains(p, "/logo?") {
+		return p // public in 3.x
+	}
+	return strings.Replace(p, "/api/", "/api/admin/", 1)
+}
+
 // rawGet issues an authenticated GET and decodes a JSON body into out (when non-nil).
 func (e *e2eEnv) rawGet(path string, out any) int {
 	e.t.Helper()
-	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, e.baseURL+path, nil)
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, e.baseURL+e.path(http.MethodGet, path), nil)
 	require.NoError(e.t, err)
 	req.Header.Set("X-API-Key", e.apiKey)
 	resp, err := http.DefaultClient.Do(req)
@@ -423,6 +449,7 @@ func TestE2EScimServiceProvider(t *testing.T) {
 func TestE2ESignupToken(t *testing.T) {
 	e := newE2E(t)
 	group := e.group("signup")
+	e.allowSignups()
 	token := e.createOrSkip("SignupToken", e2eProps{
 		keyTTL: property.New(3600.0), keyUsageLimit: property.New(3.0), keyUserGroupIDs: e2eStrs(group.id),
 	})
@@ -489,7 +516,7 @@ func e2ePNG(t *testing.T, size int, c color.Color) []byte {
 // rawBytes GETs an API path and returns the status and the raw body.
 func (e *e2eEnv) rawBytes(path string) (int, []byte) {
 	e.t.Helper()
-	req, err := http.NewRequest(http.MethodGet, e.baseURL+path, nil)
+	req, err := http.NewRequest(http.MethodGet, e.baseURL+e.path(http.MethodGet, path), nil)
 	require.NoError(e.t, err)
 	req.Header.Set("X-API-Key", e.apiKey)
 	resp, err := http.DefaultClient.Do(req)

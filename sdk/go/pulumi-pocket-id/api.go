@@ -77,6 +77,12 @@ func (ApiState) ElementType() reflect.Type {
 	return reflect.TypeOf((*apiState)(nil)).Elem()
 }
 
+// ApiExists checks whether an existing Api resource with the given ID exists.
+func ApiExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *ApiState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("pocket-id:index:Api", id, state, "", opts...)
+}
+
 type apiArgs struct {
 	// The access granted to clients registered through a Client ID Metadata Document. When set it is authoritative; when omitted the server value is left untouched.
 	CimdAccess *ApiCimdAccess `pulumi:"cimdAccess"`

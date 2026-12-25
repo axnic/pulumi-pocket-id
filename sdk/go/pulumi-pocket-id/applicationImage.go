@@ -73,6 +73,12 @@ func (ApplicationImageState) ElementType() reflect.Type {
 	return reflect.TypeOf((*applicationImageState)(nil)).Elem()
 }
 
+// ApplicationImageExists checks whether an existing ApplicationImage resource with the given ID exists.
+func ApplicationImageExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *ApplicationImageState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("pocket-id:index:ApplicationImage", id, state, "", opts...)
+}
+
 type applicationImageArgs struct {
 	// The image file as an asset, e.g. a FileAsset. Archives are not supported. A change of content re-uploads the file. It is not read back as an asset: after an import it is empty and must be set in the program.
 	Image pulumi.AssetOrArchive `pulumi:"image"`

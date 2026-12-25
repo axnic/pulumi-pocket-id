@@ -34,11 +34,14 @@ type ScimServiceProviderRequest struct {
 	OidcClientID string `json:"oidcClientId"`
 	Endpoint     string `json:"endpoint"`
 	Token        string `json:"token,omitempty"`
+	// ClientID is what Pocket-ID 3.x calls OidcClientID; it is filled from it.
+	ClientID string `json:"clientId"`
 }
 
 // CreateScimServiceProvider attaches a SCIM service provider to an OIDC client.
 func (c *Client) CreateScimServiceProvider(ctx context.Context,
 	req ScimServiceProviderRequest) (*ScimServiceProvider, error) {
+	req.ClientID = req.OidcClientID
 	var out ScimServiceProvider
 	if err := c.Do(ctx, http.MethodPost, "/api/scim/service-provider", nil, req, &out); err != nil {
 		return nil, err
@@ -49,6 +52,7 @@ func (c *Client) CreateScimServiceProvider(ctx context.Context,
 // UpdateScimServiceProvider replaces a service provider's endpoint and token.
 func (c *Client) UpdateScimServiceProvider(ctx context.Context, id string,
 	req ScimServiceProviderRequest) (*ScimServiceProvider, error) {
+	req.ClientID = req.OidcClientID
 	var out ScimServiceProvider
 	if err := c.Do(ctx, http.MethodPut, "/api/scim/service-provider/"+url.PathEscape(id), nil, req, &out); err != nil {
 		return nil, err

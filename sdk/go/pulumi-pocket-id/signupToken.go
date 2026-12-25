@@ -85,6 +85,12 @@ func (SignupTokenState) ElementType() reflect.Type {
 	return reflect.TypeOf((*signupTokenState)(nil)).Elem()
 }
 
+// SignupTokenExists checks whether an existing SignupToken resource with the given ID exists.
+func SignupTokenExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *SignupTokenState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("pocket-id:index:SignupToken", id, state, "", opts...)
+}
+
 type signupTokenArgs struct {
 	// The lifetime of the token in seconds. Changing it replaces the resource.
 	Ttl int `pulumi:"ttl"`

@@ -39,9 +39,11 @@ type OidcClientCredentials struct {
 // and PUT /api/oidc/clients/{id} (OidcClientUpdateDto). ID is only meaningful
 // on creation and must be left empty on update.
 type OidcClientRequest struct {
-	ID                                  string                `json:"id,omitempty"`
-	Name                                string                `json:"name"`
-	Description                         string                `json:"description"`
+	ID          string `json:"id,omitempty"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	// Notes is what Pocket-ID 3.x calls the description; it is filled from Description.
+	Notes                               string                `json:"notes"`
 	CallbackURLs                        []string              `json:"callbackURLs"`
 	LogoutCallbackURLs                  []string              `json:"logoutCallbackURLs"`
 	LaunchURL                           string                `json:"launchURL,omitempty"`
@@ -70,6 +72,7 @@ type OidcClient struct {
 	ID                                  string   `json:"id"`
 	Name                                string   `json:"name"`
 	Description                         string   `json:"description"`
+	Notes                               string   `json:"notes"`
 	ClientType                          string   `json:"clientType"`
 	CallbackURLs                        []string `json:"callbackURLs"`
 	LogoutCallbackURLs                  []string `json:"logoutCallbackURLs"`
@@ -125,7 +128,15 @@ type OidcClientCreated struct {
 
 func oidcClientPath(id string) string { return "/api/oidc/clients/" + url.PathEscape(id) }
 
+// fillDescription reads the description from a 3.x response.
+func (c *OidcClient) fillDescription() {
+	if c.Description == "" {
+		c.Description = c.Notes
+	}
+}
+
 func (r *OidcClientRequest) normalize() {
+	r.Notes = r.Description
 	if r.CallbackURLs == nil {
 		r.CallbackURLs = []string{}
 	}
@@ -144,6 +155,7 @@ func (c *Client) CreateOidcClient(ctx context.Context, req OidcClientRequest) (*
 	if err := c.Do(ctx, http.MethodPost, "/api/oidc/clients", nil, req, &out); err != nil {
 		return nil, err
 	}
+	out.fillDescription()
 	return &out, nil
 }
 
@@ -153,6 +165,7 @@ func (c *Client) GetOidcClient(ctx context.Context, id string) (*OidcClient, err
 	if err := c.Do(ctx, http.MethodGet, oidcClientPath(id), nil, nil, &out); err != nil {
 		return nil, err
 	}
+	out.fillDescription()
 	return &out, nil
 }
 
@@ -164,6 +177,7 @@ func (c *Client) UpdateOidcClient(ctx context.Context, id string, req OidcClient
 	if err := c.Do(ctx, http.MethodPut, oidcClientPath(id), nil, req, &out); err != nil {
 		return nil, err
 	}
+	out.fillDescription()
 	return &out, nil
 }
 

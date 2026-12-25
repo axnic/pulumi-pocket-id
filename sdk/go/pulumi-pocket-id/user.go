@@ -78,6 +78,12 @@ func (UserState) ElementType() reflect.Type {
 	return reflect.TypeOf((*userState)(nil)).Elem()
 }
 
+// UserExists checks whether an existing User resource with the given ID exists.
+func UserExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *UserState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("pocket-id:index:User", id, state, "", opts...)
+}
+
 type userArgs struct {
 	// Whether the user is disabled and cannot sign in.
 	Disabled *bool `pulumi:"disabled"`

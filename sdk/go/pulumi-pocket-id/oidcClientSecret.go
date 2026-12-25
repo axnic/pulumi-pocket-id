@@ -81,6 +81,12 @@ func (OidcClientSecretState) ElementType() reflect.Type {
 	return reflect.TypeOf((*oidcClientSecretState)(nil)).Elem()
 }
 
+// OidcClientSecretExists checks whether an existing OidcClientSecret resource with the given ID exists.
+func OidcClientSecretExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *OidcClientSecretState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("pocket-id:index:OidcClientSecret", id, state, "", opts...)
+}
+
 type oidcClientSecretArgs struct {
 	// The ID of the OIDC client the secret belongs to. Changing it replaces the secret.
 	ClientId string `pulumi:"clientId"`

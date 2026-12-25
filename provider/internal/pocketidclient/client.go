@@ -68,17 +68,17 @@ func IsNotFound(err error) bool {
 // and the body is non-empty). body is JSON-encoded when non-nil. It is the
 // building block of every typed method and an escape hatch for tests.
 func (c *Client) Do(ctx context.Context, method, path string, query url.Values, body, out any) error {
-	var reader io.Reader
+	var payload []byte
 	contentType := ""
 	if body != nil {
 		b, err := json.Marshal(body)
 		if err != nil {
 			return fmt.Errorf("encoding request body: %w", err)
 		}
-		reader = bytes.NewReader(b)
+		payload = b
 		contentType = "application/json"
 	}
-	data, err := c.send(ctx, method, path, query, reader, contentType, "application/json")
+	data, err := c.send(ctx, method, path, query, payload, contentType, "application/json")
 	if err != nil {
 		return err
 	}
@@ -111,7 +111,7 @@ func (c *Client) DoMultipart(
 	if err := w.Close(); err != nil {
 		return fmt.Errorf("building multipart body: %w", err)
 	}
-	_, err = c.send(ctx, method, path, query, &buf, w.FormDataContentType(), "application/json")
+	_, err = c.send(ctx, method, path, query, buf.Bytes(), w.FormDataContentType(), "application/json")
 	return err
 }
 
@@ -136,15 +136,28 @@ func DetectContentType(data []byte) string {
 	return http.DetectContentType(data)
 }
 
-// send performs a request, returns the response body and maps statuses >= 400 to *APIError.
+// send performs a request, returns the response body and maps statuses >= 400 to
+// *APIError. Paths are written as Pocket-ID 2.x routes; when the instance does
+// not serve one, the 3.x route is tried.
 func (c *Client) send(
-	ctx context.Context, method, path string, query url.Values, body io.Reader, contentType, accept string,
+	ctx context.Context, method, path string, query url.Values, body []byte, contentType, accept string,
+) ([]byte, error) {
+	data, err := c.roundTrip(ctx, method, path, query, body, contentType, accept)
+	if next := v3Path(method, path); next != path && isUnknownRoute(err) {
+		return c.roundTrip(ctx, method, next, query, body, contentType, accept)
+	}
+	return data, err
+}
+
+// roundTrip performs a single request against path.
+func (c *Client) roundTrip(
+	ctx context.Context, method, path string, query url.Values, body []byte, contentType, accept string,
 ) ([]byte, error) {
 	u := c.baseURL + path
 	if len(query) > 0 {
 		u += "?" + query.Encode()
 	}
-	req, err := http.NewRequestWithContext(ctx, method, u, body)
+	req, err := http.NewRequestWithContext(ctx, method, u, bytes.NewReader(body))
 	if err != nil {
 		return nil, fmt.Errorf("building request: %w", err)
 	}

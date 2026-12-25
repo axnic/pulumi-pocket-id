@@ -206,8 +206,8 @@ def get_user(user_id: Optional[_builtins.str] = None,
         user_group_ids=pulumi.get(__ret__, 'user_group_ids'),
         user_id=pulumi.get(__ret__, 'user_id'),
         username=pulumi.get(__ret__, 'username'))
-def get_user_output(user_id: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
-                    username: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
+def get_user_output(user_id: pulumi.Input[Optional[_builtins.str]] = None,
+                    username: pulumi.Input[Optional[_builtins.str]] = None,
                     opts: Optional[Union[pulumi.InvokeOptions, pulumi.InvokeOutputOptions]] = None) -> pulumi.Output[GetUserResult]:
     """
     Looks up a Pocket-ID user by ID or by exact username.

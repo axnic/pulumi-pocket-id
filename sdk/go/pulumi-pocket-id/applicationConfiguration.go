@@ -163,6 +163,12 @@ func (ApplicationConfigurationState) ElementType() reflect.Type {
 	return reflect.TypeOf((*applicationConfigurationState)(nil)).Elem()
 }
 
+// ApplicationConfigurationExists checks whether an existing ApplicationConfiguration resource with the given ID exists.
+func ApplicationConfigurationExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *ApplicationConfigurationState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("pocket-id:index:ApplicationConfiguration", id, state, "", opts...)
+}
+
 type applicationConfigurationArgs struct {
 	// The UI accent color, as "default" or a CSS color value.
 	AccentColor *string `pulumi:"accentColor"`

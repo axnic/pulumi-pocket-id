@@ -17,10 +17,10 @@ PULUMI_HOME = "{{config_root}}/.pulumi"
 # see the central Release workflow (axnic/.github). Java/Maven Central were dropped
 # (see git history) - too little pulumi+java adoption to justify the setup
 # cost (Sonatype namespace verification, GPG signing, etc).
-go = "1.27.1"
-node = "26.10.0"
-python = '3.14.8'
-"vfox:version-fox/vfox-dotnet" = "10.0.12" # vfox backend doesn't work on Windows, gives "error converting Lua table to PreInstall (no version returned from vfox plugin)" https://github.com/jdx/mise/discussions/5876 https://github.com/jdx/mise/discussions/5550
+go = "1.27.5"
+node = "26.15.1"
+python = '3.15.3'
+"vfox:version-fox/vfox-dotnet" = "11.0.1" # vfox backend doesn't work on Windows, gives "error converting Lua table to PreInstall (no version returned from vfox plugin)" https://github.com/jdx/mise/discussions/5876 https://github.com/jdx/mise/discussions/5550
 
 # Executable tools
 "github:pulumi/pulumi" = "{{ env.PULUMI_VERSION_MISE }}"
@@ -29,7 +29,7 @@ python = '3.14.8'
 "go:github.com/pulumi/upgrade-provider" = "0"
 "github:axnic/rtunk" = "latest"                          # Lint stack (golangci-lint, gofmt, yamllint, ...) driven by .rtunk/rtunk.yaml
 "go:golang.org/x/vuln/cmd/govulncheck" = "latest"        # Known-CVE scan of the provider's Go dependencies (`security:audit`)
-"npm:@commitlint/cli" = "21.2.3"
+"npm:@commitlint/cli" = "21.3.0"
 "npm:yarn" = "1.22.22"
 
 [settings]
@@ -117,6 +117,7 @@ exit "$status"
 # STATIC_API_KEY (what the E2E instance authenticates the provider with)
 # exists from Pocket-ID v2.3.0, hence the floor on the versions.
 [tasks."ci:e2e:versions"]
+shell = "bash -c" # the script uses bash arrays
 description = "Print the 5 latest stable Pocket-ID minors (>= v2.3, the first with STATIC_API_KEY), as vMAJOR.MINOR.0 (one per line)"
 run = '''
 set -euo pipefail

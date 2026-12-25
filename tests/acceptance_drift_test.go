@@ -53,7 +53,7 @@ func plain(v property.Value) any {
 		return v.AsAsset().Hash
 	case v.IsArray():
 		out := []any{}
-		for _, item := range v.AsArray().All {
+		for _, item := range v.AsArray().All() {
 			out = append(out, plain(item))
 		}
 		return out
@@ -62,7 +62,7 @@ func plain(v property.Value) any {
 		if h, ok := v.AsMap().GetOk("hash"); ok && v.AsMap().Len() == 5 { // an asset serialized as a map
 			return plain(h)
 		}
-		for k, item := range v.AsMap().All {
+		for k, item := range v.AsMap().All() {
 			if pv := plain(item); pv != nil {
 				out[k] = pv
 			}
@@ -85,7 +85,7 @@ func (e *e2eEnv) noDrift(r *e2eRes, in e2eProps) {
 // rawDo issues an authenticated request without a body and returns the status.
 func (e *e2eEnv) rawDo(method, path string) int {
 	e.t.Helper()
-	req, err := http.NewRequestWithContext(context.Background(), method, e.baseURL+path, nil)
+	req, err := http.NewRequestWithContext(context.Background(), method, e.baseURL+e.path(method, path), nil)
 	require.NoError(e.t, err)
 	req.Header.Set("X-API-Key", e.apiKey)
 	resp, err := http.DefaultClient.Do(req)
@@ -166,6 +166,7 @@ func TestE2EOidcClientFullIdempotentAndUpdate(t *testing.T) {
 func TestE2ESignupTokenTTLIdempotentAndImport(t *testing.T) {
 	e := newE2E(t)
 	group := e.group("signup")
+	e.allowSignups()
 	in := e2eProps{keyTTL: property.New(3600.0), keyUsageLimit: property.New(3.0), keyUserGroupIDs: e2eStrs(group.id)}
 	token := e.createOrSkip("SignupToken", in)
 
@@ -370,7 +371,7 @@ func (l e2eLogo) upload(light bool, data []byte) {
 	require.NoError(l.t, err)
 	require.NoError(l.t, w.Close())
 	req, err := http.NewRequestWithContext(context.Background(), http.MethodPost,
-		fmt.Sprintf("%s/api/oidc/clients/%s/logo?light=%t", l.baseURL, l.client.id, light), &body)
+		l.baseURL+l.path(http.MethodPost, fmt.Sprintf("/api/oidc/clients/%s/logo?light=%t", l.client.id, light)), &body)
 	require.NoError(l.t, err)
 	req.Header.Set("X-API-Key", l.apiKey)
 	req.Header.Set("Content-Type", w.FormDataContentType())
