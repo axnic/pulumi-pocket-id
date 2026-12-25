@@ -53,7 +53,7 @@ func plain(v property.Value) any {
 		return v.AsAsset().Hash
 	case v.IsArray():
 		out := []any{}
-		for _, item := range v.AsArray().All {
+		for _, item := range v.AsArray().All() {
 			out = append(out, plain(item))
 		}
 		return out
@@ -62,7 +62,7 @@ func plain(v property.Value) any {
 		if h, ok := v.AsMap().GetOk("hash"); ok && v.AsMap().Len() == 5 { // an asset serialized as a map
 			return plain(h)
 		}
-		for k, item := range v.AsMap().All {
+		for k, item := range v.AsMap().All() {
 			if pv := plain(item); pv != nil {
 				out[k] = pv
 			}

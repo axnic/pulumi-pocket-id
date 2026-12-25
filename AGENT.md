@@ -1,7 +1,7 @@
 # Tech Documentation Analysis
 
 ## Project
-- Stack: Go (pulumi-go-provider v1.1.2, see go.mod for the Go version), Pulumi CLI (version in `.pulumi.version`), Docker (E2E only)
+- Stack: Go (pulumi-go-provider v1.8.1, see go.mod for the Go version), Pulumi CLI (version in `.pulumi.version`), Docker (E2E only)
 - Doc Language: en
 - Module: github.com/axnic/pulumi-pocket-id
 - Provider namespace: axnic; provider name: `pocket-id`
