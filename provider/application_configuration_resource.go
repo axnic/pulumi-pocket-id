@@ -264,11 +264,10 @@ func applyAppConfig(ctx context.Context, args ApplicationConfigurationArgs) erro
 	if err != nil {
 		return err
 	}
-	body := map[string]string{}
+	// Start from every key the server returned: it requires some that this
+	// resource does not manage.
+	body := current
 	forEachField(&args, func(key string, _ bool, f reflect.Value) {
-		if v, ok := current[key]; ok {
-			body[key] = v
-		}
 		if !f.IsNil() {
 			body[key] = formatValue(f.Elem())
 		}
