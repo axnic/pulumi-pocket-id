@@ -31,7 +31,9 @@ func TestScimServiceProviderLifecycle(t *testing.T) {
 		Endpoint: "https://scim.example.com", Token: "t"})
 	require.NoError(t, err)
 	assert.Equal(t, "POST /api/scim/service-provider", s.method+" "+s.path)
-	assert.Equal(t, map[string]any{"oidcClientId": valApp, "endpoint": "https://scim.example.com", "token": "t"}, s.body)
+	assert.Equal(t, map[string]any{
+		"oidcClientId": valApp, "clientId": valApp, "endpoint": "https://scim.example.com", "token": "t",
+	}, s.body)
 	assert.Equal(t, "sp1", got.ID)
 
 	c, s = recorder(t, 200, `{"id":"sp1"}`)

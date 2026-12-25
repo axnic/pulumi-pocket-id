@@ -25,6 +25,12 @@ type appConfigVariable struct {
 	Value string `json:"value"`
 }
 
+// Pocket-ID 3.x renamed autoCreateOidcClientSecret; callers use the 2.x name.
+const (
+	autoSecretKey   = "autoCreateOidcClientSecret"
+	autoSecretKeyV3 = "autoCreateClientSecret"
+)
+
 // GetAppConfig returns every application configuration variable, including
 // the private ones, as a key -> raw string value map.
 func (c *Client) GetAppConfig(ctx context.Context) (map[string]string, error) {
@@ -36,6 +42,9 @@ func (c *Client) GetAppConfig(ctx context.Context) (map[string]string, error) {
 	for _, v := range vars {
 		out[v.Key] = v.Value
 	}
+	if v, ok := out[autoSecretKeyV3]; ok {
+		out[autoSecretKey] = v
+	}
 	return out, nil
 }
 
@@ -43,5 +52,10 @@ func (c *Client) GetAppConfig(ctx context.Context) (map[string]string, error) {
 // requires the complete set of mandatory keys, so callers merge their changes
 // over the result of GetAppConfig first.
 func (c *Client) UpdateAppConfig(ctx context.Context, values map[string]string) error {
+	if v, ok := values[autoSecretKey]; ok {
+		if _, v3 := values[autoSecretKeyV3]; v3 {
+			values[autoSecretKeyV3] = v
+		}
+	}
 	return c.Do(ctx, http.MethodPut, "/api/application-configuration", nil, values, nil)
 }
