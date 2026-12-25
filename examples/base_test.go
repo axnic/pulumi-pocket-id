@@ -1,6 +1,7 @@
 package examples
 
 import (
+	"net/http"
 	"os"
 	"testing"
 
@@ -24,5 +25,26 @@ func requirePocketID(t *testing.T) { //nolint:unused
 	if os.Getenv("POCKET_ID_BASE_URL") == "" {
 		t.Skip("set POCKET_ID_BASE_URL (and POCKET_ID_API_KEY) to run this test against a live Pocket-ID instance; " +
 			"see `make test_e2e`")
+	}
+	warmUpAPIKey(t)
+}
+
+// warmUpAPIKey sends one authenticated request before the program sends many in
+// parallel: on a fresh instance, Pocket-ID answers 401 to concurrent first uses
+// of STATIC_API_KEY.
+func warmUpAPIKey(t *testing.T) { //nolint:unused
+	t.Helper()
+	// The 2.x and 3.x routes; the one the instance does not serve is a harmless 404.
+	for _, path := range []string{"/api/users", "/api/admin/users"} {
+		req, err := http.NewRequest(http.MethodGet, os.Getenv("POCKET_ID_BASE_URL")+path, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("X-API-Key", os.Getenv("POCKET_ID_API_KEY"))
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = resp.Body.Close()
 	}
 }
